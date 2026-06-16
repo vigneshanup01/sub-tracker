@@ -1,6 +1,8 @@
 const state = {
     mode: 'signin',
     token: localStorage.getItem('subTrackerToken'),
+    theme: localStorage.getItem('subTrackerTheme') || 'light',
+    googleClientId: '',
     user: null,
     subscriptions: [],
 };
@@ -10,10 +12,19 @@ const $ = (selector) => document.querySelector(selector);
 const elements = {
     authView: $('#authView'),
     appView: $('#appView'),
+    themeToggle: $('#themeToggle'),
     signoutButton: $('#signoutButton'),
     authForm: $('#authForm'),
     authButton: $('#authButton'),
     authMessage: $('#authMessage'),
+    googleLogin: $('#googleLogin'),
+    forgotToggle: $('#forgotToggle'),
+    resetPanel: $('#resetPanel'),
+    resetEmailInput: $('#resetEmailInput'),
+    sendOtpButton: $('#sendOtpButton'),
+    otpInput: $('#otpInput'),
+    resetPasswordInput: $('#resetPasswordInput'),
+    resetPasswordButton: $('#resetPasswordButton'),
     signinTab: $('#signinTab'),
     signupTab: $('#signupTab'),
     nameField: $('#nameField'),
@@ -81,6 +92,13 @@ const setMessage = (element, message = '', isError = false) => {
     element.classList.toggle('error', isError);
 };
 
+const applyTheme = () => {
+    const isDark = state.theme === 'dark';
+    document.body.classList.toggle('dark', isDark);
+    elements.themeToggle.textContent = isDark ? 'Sun' : 'Moon';
+    elements.themeToggle.setAttribute('aria-label', isDark ? 'Use light theme' : 'Use dark theme');
+};
+
 const api = async (path, options = {}) => {
     const response = await fetch(path, {
         ...options,
@@ -110,6 +128,59 @@ const setAuthMode = (mode) => {
     elements.authButton.textContent = isSignup ? 'Create account' : 'Sign in';
     elements.passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
     setMessage(elements.authMessage);
+};
+
+const afterAuth = async (body) => {
+    saveToken(body.data.token);
+    state.user = body.data.user;
+    toggleViews(true);
+    resetSubscriptionForm();
+    await loadSubscriptions();
+};
+
+const loadAuthConfig = async () => {
+    try {
+        const body = await api('/api/v1/auth/config');
+        state.googleClientId = body.data.googleClientId;
+        renderGoogleLogin();
+    } catch {
+        elements.googleLogin.innerHTML = '';
+    }
+};
+
+const renderGoogleLogin = () => {
+    if (!state.googleClientId) return;
+
+    if (!window.google?.accounts?.id) {
+        window.setTimeout(renderGoogleLogin, 250);
+        return;
+    }
+
+    window.google.accounts.id.initialize({
+        client_id: state.googleClientId,
+        callback: handleGoogleCredential,
+    });
+
+    window.google.accounts.id.renderButton(elements.googleLogin, {
+        theme: state.theme === 'dark' ? 'filled_black' : 'outline',
+        size: 'large',
+        width: elements.googleLogin.clientWidth || 320,
+        text: 'signin_with',
+    });
+};
+
+const handleGoogleCredential = async (response) => {
+    setMessage(elements.authMessage, 'Signing in with Google...');
+
+    try {
+        const body = await api('/api/v1/auth/google', {
+            method: 'POST',
+            body: JSON.stringify({ credential: response.credential }),
+        });
+        await afterAuth(body);
+    } catch (error) {
+        setMessage(elements.authMessage, error.message, true);
+    }
 };
 
 const toggleViews = (signedIn) => {
@@ -256,11 +327,58 @@ elements.authForm.addEventListener('submit', async (event) => {
             body: JSON.stringify(payload),
         });
 
-        saveToken(body.data.token);
-        state.user = body.data.user;
-        toggleViews(true);
-        resetSubscriptionForm();
-        await loadSubscriptions();
+        await afterAuth(body);
+    } catch (error) {
+        setMessage(elements.authMessage, error.message, true);
+    }
+});
+
+elements.themeToggle.addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('subTrackerTheme', state.theme);
+    applyTheme();
+    elements.googleLogin.innerHTML = '';
+    renderGoogleLogin();
+});
+
+elements.forgotToggle.addEventListener('click', () => {
+    elements.resetPanel.classList.toggle('hidden');
+    elements.resetEmailInput.value = elements.emailInput.value.trim();
+    setMessage(elements.authMessage);
+});
+
+elements.sendOtpButton.addEventListener('click', async () => {
+    const email = elements.resetEmailInput.value.trim() || elements.emailInput.value.trim();
+    setMessage(elements.authMessage, 'Sending reset code...');
+
+    try {
+        await api('/api/v1/auth/forgot-password', {
+            method: 'POST',
+            body: JSON.stringify({ email }),
+        });
+        setMessage(elements.authMessage, 'Reset code sent. In development without SMTP, check the Node terminal.');
+    } catch (error) {
+        setMessage(elements.authMessage, error.message, true);
+    }
+});
+
+elements.resetPasswordButton.addEventListener('click', async () => {
+    const email = elements.resetEmailInput.value.trim() || elements.emailInput.value.trim();
+    setMessage(elements.authMessage, 'Resetting password...');
+
+    try {
+        const body = await api('/api/v1/auth/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({
+                email,
+                otp: elements.otpInput.value.trim(),
+                password: elements.resetPasswordInput.value,
+            }),
+        });
+        elements.resetPanel.classList.add('hidden');
+        elements.otpInput.value = '';
+        elements.resetPasswordInput.value = '';
+        await afterAuth(body);
     } catch (error) {
         setMessage(elements.authMessage, error.message, true);
     }
@@ -325,8 +443,10 @@ elements.resetFormButton.addEventListener('click', resetSubscriptionForm);
 elements.statusFilter.addEventListener('change', loadSubscriptions);
 
 const boot = async () => {
+    applyTheme();
     fields.startDate.max = today();
     resetSubscriptionForm();
+    await loadAuthConfig();
 
     if (!state.token) {
         toggleViews(false);

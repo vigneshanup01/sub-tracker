@@ -18,9 +18,28 @@ const userSchema=new mongoose.Schema({
     },
     password: {
         type: String,
-        required: [true, 'Password is required'],
+        required: function() {
+            return this.authProvider !== 'google';
+        },
         minlength: [8, 'Password must be at least 8 characters long'],
         select: false, // Excludes the password field from query results by default
+    },
+    authProvider: {
+        type: String,
+        enum: ['local', 'google'],
+        default: 'local',
+    },
+    googleId: {
+        type: String,
+        select: false,
+    },
+    passwordResetOtp: {
+        type: String,
+        select: false,
+    },
+    passwordResetExpires: {
+        type: Date,
+        select: false,
     },
 },{timestamps:true});
 

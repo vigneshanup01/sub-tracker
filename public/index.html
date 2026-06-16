@@ -13,7 +13,10 @@
                 <p class="eyebrow">Subscription Tracker</p>
                 <h1>Keep renewals and spend in one place.</h1>
             </div>
-            <button class="ghost hidden" id="signoutButton" type="button">Sign out</button>
+            <div class="top-actions">
+                <button class="ghost icon-button" id="themeToggle" type="button" aria-label="Toggle dark theme">Moon</button>
+                <button class="ghost hidden" id="signoutButton" type="button">Sign out</button>
+            </div>
         </section>
 
         <section class="auth-view" id="authView">
@@ -39,6 +42,27 @@
                     <input id="passwordInput" name="password" type="password" autocomplete="current-password" minlength="8" required>
                 </label>
                 <button class="primary" id="authButton" type="submit">Sign in</button>
+                <div class="divider"><span>or</span></div>
+                <div class="google-login" id="googleLogin"></div>
+                <button class="link-button" id="forgotToggle" type="button">Forgot password?</button>
+                <div class="reset-panel hidden" id="resetPanel">
+                    <label class="field">
+                        <span>Reset email</span>
+                        <input id="resetEmailInput" type="email" autocomplete="email">
+                    </label>
+                    <button class="ghost" id="sendOtpButton" type="button">Send reset code</button>
+                    <div class="two-col">
+                        <label class="field">
+                            <span>OTP</span>
+                            <input id="otpInput" inputmode="numeric" maxlength="6" placeholder="123456">
+                        </label>
+                        <label class="field">
+                            <span>New password</span>
+                            <input id="resetPasswordInput" type="password" minlength="8" autocomplete="new-password">
+                        </label>
+                    </div>
+                    <button class="primary" id="resetPasswordButton" type="button">Reset password</button>
+                </div>
                 <p class="message" id="authMessage" role="status"></p>
             </form>
         </section>
@@ -153,6 +177,7 @@
         </section>
     </main>
 
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="/app.js" type="module"></script>
 </body>
 </html>
