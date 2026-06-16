@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Subscription Tracker</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <main class="shell">
+        <section class="topbar">
+            <div>
+                <p class="eyebrow">Subscription Tracker</p>
+                <h1>Keep renewals and spend in one place.</h1>
+            </div>
+            <button class="ghost hidden" id="signoutButton" type="button">Sign out</button>
+        </section>
+
+        <section class="auth-view" id="authView">
+            <div class="auth-copy">
+                <h2>Sign in to your tracker</h2>
+                <p>Create an account or sign in to manage recurring plans, renewal dates, and monthly cost.</p>
+            </div>
+            <form class="panel auth-panel" id="authForm">
+                <div class="tabs" role="tablist" aria-label="Authentication mode">
+                    <button class="tab active" id="signinTab" type="button">Sign in</button>
+                    <button class="tab" id="signupTab" type="button">Sign up</button>
+                </div>
+                <label class="field hidden" id="nameField">
+                    <span>Name</span>
+                    <input id="nameInput" name="name" autocomplete="name" minlength="2">
+                </label>
+                <label class="field">
+                    <span>Email</span>
+                    <input id="emailInput" name="email" type="email" autocomplete="email" required>
+                </label>
+                <label class="field">
+                    <span>Password</span>
+                    <input id="passwordInput" name="password" type="password" autocomplete="current-password" minlength="8" required>
+                </label>
+                <button class="primary" id="authButton" type="submit">Sign in</button>
+                <p class="message" id="authMessage" role="status"></p>
+            </form>
+        </section>
+
+        <section class="app-view hidden" id="appView">
+            <div class="summary-grid">
+                <article class="metric">
+                    <span>Monthly spend</span>
+                    <strong id="monthlySpend">$0</strong>
+                </article>
+                <article class="metric">
+                    <span>Active plans</span>
+                    <strong id="activeCount">0</strong>
+                </article>
+                <article class="metric">
+                    <span>Next renewal</span>
+                    <strong id="nextRenewal">None</strong>
+                </article>
+            </div>
+
+            <section class="workspace">
+                <form class="panel subscription-form" id="subscriptionForm">
+                    <div class="form-head">
+                        <h2 id="formTitle">Add subscription</h2>
+                        <button class="ghost hidden" id="resetFormButton" type="button">New</button>
+                    </div>
+                    <input id="subscriptionId" type="hidden">
+                    <label class="field">
+                        <span>Name</span>
+                        <input id="subName" required minlength="2" maxlength="100" placeholder="Netflix">
+                    </label>
+                    <div class="two-col">
+                        <label class="field">
+                            <span>Price</span>
+                            <input id="subPrice" type="number" min="0" step="0.01" required placeholder="12.99">
+                        </label>
+                        <label class="field">
+                            <span>Currency</span>
+                            <select id="subCurrency">
+                                <option>USD</option>
+                                <option>EUR</option>
+                                <option>GBP</option>
+                                <option>INR</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="two-col">
+                        <label class="field">
+                            <span>Frequency</span>
+                            <select id="subFrequency" required>
+                                <option>Monthly</option>
+                                <option>Yearly</option>
+                                <option>Weekly</option>
+                                <option>Daily</option>
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span>Category</span>
+                            <select id="subCategory" required>
+                                <option>Entertainment</option>
+                                <option>Productivity</option>
+                                <option>Education</option>
+                                <option>Health</option>
+                                <option>Other</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span>Payment method</span>
+                        <input id="subPayment" required placeholder="Visa ending 4242">
+                    </label>
+                    <div class="two-col">
+                        <label class="field">
+                            <span>Start date</span>
+                            <input id="subStart" type="date" required>
+                        </label>
+                        <label class="field">
+                            <span>Renewal date</span>
+                            <input id="subRenewal" type="date">
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span>Status</span>
+                        <select id="subStatus">
+                            <option>Active</option>
+                            <option>Paused</option>
+                            <option>Cancelled</option>
+                            <option>Expired</option>
+                        </select>
+                    </label>
+                    <button class="primary" id="saveButton" type="submit">Save subscription</button>
+                    <p class="message" id="formMessage" role="status"></p>
+                </form>
+
+                <section class="list-panel">
+                    <div class="list-head">
+                        <div>
+                            <h2>Your subscriptions</h2>
+                            <p id="welcomeText">Loading your workspace...</p>
+                        </div>
+                        <select id="statusFilter" aria-label="Filter by status">
+                            <option value="">All</option>
+                            <option>Active</option>
+                            <option>Paused</option>
+                            <option>Cancelled</option>
+                            <option>Expired</option>
+                        </select>
+                    </div>
+                    <div class="subscription-list" id="subscriptionList"></div>
+                </section>
+            </section>
+        </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+</body>
+</html>

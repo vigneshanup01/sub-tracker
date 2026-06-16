@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { DB_URI, NODE_ENV } from '../config/env.js';
 
 if (!DB_URI) {
-    throw new Error('Please define the MONGODB_URI environmental variable inside .env.local<development/production.local');
+    throw new Error('Please define DB_URI in your environment or .env file');
 }
 
 const connectToDatabase = async () => {

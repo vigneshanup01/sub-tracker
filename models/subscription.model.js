@@ -13,9 +13,9 @@ const subscriptionSchema=new mongoose.Schema({
         required: [true, 'Subscription Price is required'],
         min: [0, 'Price cannot be negative'],
     },
-    billingCycle: { 
+    currency: { 
         type: String,
-        enum: ['USD', 'EUR', 'GBP', 'INR'], // Add more currencies as needed
+        enum: ['USD', 'EUR', 'GBP', 'INR'],
         default: 'USD',
     },
     frequency: { 
@@ -35,7 +35,7 @@ const subscriptionSchema=new mongoose.Schema({
     },
     status: { 
         type: String,
-        enum: ['Active', 'Paused', 'Cancelled'],
+        enum: ['Active', 'Paused', 'Cancelled', 'Expired'],
         default: 'Active',
     },
     startDate: {
@@ -49,9 +49,9 @@ const subscriptionSchema=new mongoose.Schema({
 
     renewalDate: {
         type: Date,
-        required: [true, 'Start Date is required'],
         validate: {
             validator: function(value) {
+                if (!value) return true;
                 return value > this.startDate;
             },
             message: 'Renewal Date must be after Start Date',
